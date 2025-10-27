@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <title>Focus Booster Options</title>
+</head>
+<body>
+  <div class="container options-container">
+    <h1>Focus Booster Settings</h1>
+    
+    <!-- Statistics Dashboard -->
+    <div class="stats-section">
+      <h2>📊 Your Statistics</h2>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-number" id="completedSessions">0</div>
+          <div class="stat-label">Sessions Today</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" id="todayBlocks">0</div>
+          <div class="stat-label">Blocks Today</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" id="totalBlocks">0</div>
+          <div class="stat-label">Total Blocks</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" id="timeSaved">0</div>
+          <div class="stat-label">Minutes Saved</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" id="streak">0</div>
+          <div class="stat-label">Day Streak</div>
+        </div>
+      </div>
+      <button id="resetStats" class="secondary-btn">Reset Statistics</button>
+    </div>
+
+    <!-- Achievements Section -->
+    <div class="achievements-section">
+      <h2>🏆 Achievements</h2>
+      <div class="achievements-grid" id="achievementsGrid">
+        <!-- Achievements will be dynamically added here -->
+      </div>
+    </div>
+
+    <!-- Charts Section -->
+    <div class="charts-section">
+      <h2>📈 Productivity Charts</h2>
+      
+      <div class="chart-tabs">
+        <button class="chart-tab active" data-chart="week">Last 7 Days</button>
+        <button class="chart-tab" data-chart="month">Last 30 Days</button>
+      </div>
+      
+      <div class="chart-container">
+        <canvas id="sessionsChart"></canvas>
+      </div>
+      
+      <div class="chart-container" style="margin-top: 20px;">
+        <h3 style="text-align: center; color: #34495e; margin-bottom: 15px;">Block Patterns by Hour</h3>
+        <canvas id="blocksChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Blocking Mode -->
+    <div class="settings-section">
+      <h2>🎯 Blocking Mode</h2>
+      <div class="mode-selector">
+        <label class="radio-label">
+          <input type="radio" name="blockMode" value="blacklist" checked>
+          <span>Blacklist Mode (Block specific sites)</span>
+        </label>
+        <label class="radio-label">
+          <input type="radio" name="blockMode" value="whitelist">
+          <span>Whitelist Mode (Block everything except allowed sites)</span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Blocked/Allowed Sites -->
+    <div class="settings-section">
+      <h2 id="sitesHeading">🚫 Blocked Websites</h2>
+      <label for="blockedSites" id="sitesLabel">Enter websites (one per line):</label>
+      <textarea id="blockedSites" placeholder="Enter websites to block, one per line&#10;Example:&#10;youtube.com&#10;facebook.com&#10;twitter.com"></textarea>
+    </div>
+
+    <!-- Focus Intensity Levels -->
+    <div class="settings-section">
+      <h2>⚡ Focus Intensity Level</h2>
+      <p style="color: #7f8c8d; margin-bottom: 15px;">Choose how strict your focus mode should be</p>
+      
+      <div class="intensity-selector">
+        <div class="intensity-card" data-level="relaxed">
+          <div class="intensity-icon">😊</div>
+          <div class="intensity-name">Relaxed</div>
+          <div class="intensity-desc">Gentle reminders, can bypass blocks</div>
+        </div>
+        <div class="intensity-card active" data-level="balanced">
+          <div class="intensity-icon">🎯</div>
+          <div class="intensity-name">Balanced</div>
+          <div class="intensity-desc">Standard blocking (recommended)</div>
+        </div>
+        <div class="intensity-card" data-level="hardcore">
+          <div class="intensity-icon">🔥</div>
+          <div class="intensity-name">Hardcore</div>
+          <div class="intensity-desc">Strict blocking, no bypasses</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Export/Import Settings -->
+    <div class="export-import-section">
+      <h2>💾 Backup & Restore</h2>
+      <p style="color: #7f8c8d; margin-bottom: 10px;">Save your settings and data as a backup file</p>
+      
+      <div class="export-import-buttons">
+        <button id="exportBtn">📤 Export Settings</button>
+        <button id="importBtn">📥 Import Settings</button>
+      </div>
+      <input type="file" id="importFile" accept=".json" style="display: none;">
+    </div>
+
+    <!-- Password Management -->
+    <div class="settings-section" id="passwordSection" style="display: none;">
+      <h2>🔐 Password Management</h2>
+      
+      <div class="input-group">
+        <label>Current Password</label>
+        <input type="password" id="currentPassword" placeholder="Enter current password">
+      </div>
+      
+      <div class="input-group">
+        <label>New Password</label>
+        <input type="password" id="newPassword" placeholder="Enter new password">
+      </div>
+      
+      <div class="input-group">
+        <label>Confirm New Password</label>
+        <input type="password" id="confirmNewPassword" placeholder="Re-enter new password">
+      </div>
+      
+      <button id="changePasswordBtn">Change Password</button>
+      <div id="passwordMessage"></div>
+    </div>
+
+    <!-- Scheduled Focus Mode -->
+    <div class="settings-section">
+      <h2>⏱️ Scheduled Focus Mode</h2>
+      <label class="checkbox-label">
+        <input type="checkbox" id="enableSchedule">
+        <span>Enable automatic focus mode during work hours</span>
+      </label>
+      <div class="schedule-inputs" id="scheduleInputs">
+        <div class="time-input-group">
+          <label>Start Time:</label>
+          <input type="time" id="scheduleStart" value="09:00">
+        </div>
+        <div class="time-input-group">
+          <label>End Time:</label>
+          <input type="time" id="scheduleEnd" value="17:00">
+        </div>
+        <div class="days-selector">
+          <label>Active Days:</label>
+          <div class="days-grid">
+            <label><input type="checkbox" class="day-checkbox" value="1" checked> Mon</label>
+            <label><input type="checkbox" class="day-checkbox" value="2" checked> Tue</label>
+            <label><input type="checkbox" class="day-checkbox" value="3" checked> Wed</label>
+            <label><input type="checkbox" class="day-checkbox" value="4" checked> Thu</label>
+            <label><input type="checkbox" class="day-checkbox" value="5" checked> Fri</label>
+            <label><input type="checkbox" class="day-checkbox" value="6"> Sat</label>
+            <label><input type="checkbox" class="day-checkbox" value="0"> Sun</label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button id="saveButton">💾 Save All Settings</button>
+    <div id="statusMessage"></div>
+  </div>
+  <script src="options.js"></script>
+</body>
+</html>

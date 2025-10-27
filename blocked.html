@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="styles.css">
+  <title>Site Blocked</title>
+</head>
+<body>
+  <div class="container">
+    <div class="blocked-content">
+      <h1>⚠️ Site Blocked</h1>
+      <p>This site is blocked. Get back to focus!</p>
+      <p>You've enabled Focus Mode to help you stay productive.</p>
+      <a href="#" id="backToSafety">Go Back</a>
+    </div>
+  </div>
+  <script>
+    document.getElementById('backToSafety').addEventListener('click', function(e) {
+      e.preventDefault();
+      history.back();
+    });
+  </script>
+</body>
+</html>

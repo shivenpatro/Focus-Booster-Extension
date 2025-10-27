@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="styles.css">
+  <title>Focus Booster</title>
+</head>
+<body>
+  <div class="container">
+    <button id="lockButton" class="lock-button unlocked" style="display: none;">🔓 Lock Extension</button>
+    <h1>🚀 Focus Booster</h1>
+    
+    <!-- Preset Switcher -->
+    <div class="preset-switcher">
+      <label style="font-weight: 600; color: #34495e; margin-bottom: 8px; display: block;">
+        🎯 Active Preset
+      </label>
+      <select id="presetSelector" class="preset-select">
+        <option value="">Select a preset...</option>
+        <option value="work">💼 Work Mode</option>
+        <option value="study">📚 Study Mode</option>
+        <option value="deepwork">🔥 Deep Work</option>
+        <option value="casual">😊 Casual Mode</option>
+        <option value="meeting">👔 Meeting Mode</option>
+      </select>
+      <button id="managePresetsBtn" class="secondary-btn" style="margin-top: 10px; font-size: 13px; padding: 8px 16px;">
+        ⚙️ Manage Presets
+      </button>
+    </div>
+    
+    <!-- Motivational Quote -->
+    <div class="quote-section">
+      <div class="quote-text" id="quoteText">Loading inspiration...</div>
+      <div class="quote-author" id="quoteAuthor"></div>
+    </div>
+    
+    <div class="toggle-container">
+      <label class="switch">
+        <input type="checkbox" id="focusToggle">
+        <span class="slider"></span>
+      </label>
+      <span id="toggleLabel">Focus Mode OFF</span>
+    </div>
+    
+    <!-- Daily Goal Progress -->
+    <div class="progress-section">
+      <div class="progress-label">
+        <span>🎯 Daily Goal</span>
+        <span id="goalProgress">0/4 sessions</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+      </div>
+    </div>
+    
+    <!-- Pomodoro Timer Section -->
+    <div class="timer-section">
+      <h2>⏰ Pomodoro Timer</h2>
+      <div id="timerDisplay" class="timer-display">25:00</div>
+      <div class="timer-status" id="timerStatus">Work Session</div>
+      <div class="timer-controls">
+        <button id="startTimer" class="timer-btn">▶ Start</button>
+        <button id="pauseTimer" class="timer-btn" disabled>⏸ Pause</button>
+        <button id="resetTimer" class="timer-btn">⟲ Reset</button>
+      </div>
+      
+      <!-- Timer Settings -->
+      <div class="timer-settings">
+        <details>
+          <summary style="cursor: pointer; font-weight: 600; color: #667eea;">⚙️ Timer Settings</summary>
+          <div class="duration-control">
+            <label>Work Duration (min):</label>
+            <input type="number" id="workDuration" value="25" min="1" max="60">
+          </div>
+          <div class="duration-control">
+            <label>Break Duration (min):</label>
+            <input type="number" id="breakDuration" value="5" min="1" max="30">
+          </div>
+          <div class="sound-toggle">
+            <label>🔔 Sound Notifications</label>
+            <label class="switch">
+              <input type="checkbox" id="soundToggle" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+          <button id="saveTimerSettings" style="width: 100%; margin-top: 10px;">💾 Save Settings</button>
+        </details>
+      </div>
+      
+      <div class="timer-info">
+        <small>💡 Focus mode auto-enables during work sessions</small>
+      </div>
+    </div>
+    
+    <!-- Goal Setting -->
+    <div class="goal-section">
+      <h3 style="margin: 0 0 10px 0; color: #34495e; font-size: 16px;">📊 Set Daily Goal</h3>
+      <div class="goal-input-group">
+        <input type="number" id="dailyGoalInput" placeholder="Sessions per day" min="1" max="20" value="4">
+        <button id="setGoalBtn">Set Goal</button>
+      </div>
+    </div>
+    
+    <a href="options.html" target="_blank" id="optionsLink">⚙️ Settings & Statistics</a>
+  </div>
+  <script src="presets.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

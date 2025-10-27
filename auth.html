@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="styles.css">
+  <title>Focus Booster - Security</title>
+</head>
+<body>
+  <div class="container auth-container">
+    <!-- Setup Screen (First Time) -->
+    <div id="setupScreen" style="display: none;">
+      <h1>🔐 Welcome to Focus Booster</h1>
+      <p class="auth-subtitle">Set up a password to protect your productivity settings</p>
+      
+      <div class="auth-form">
+        <div class="input-group">
+          <label>Create Password</label>
+          <input type="password" id="setupPassword" placeholder="Enter a strong password" autocomplete="new-password">
+        </div>
+        
+        <div class="input-group">
+          <label>Confirm Password</label>
+          <input type="password" id="setupConfirm" placeholder="Re-enter your password" autocomplete="new-password">
+        </div>
+        
+        <div class="password-strength">
+          <div class="strength-bar" id="strengthBar"></div>
+          <span class="strength-text" id="strengthText">Password strength: -</span>
+        </div>
+        
+        <div class="input-group">
+          <label>Security Question (for password recovery)</label>
+          <select id="securityQuestion">
+            <option value="">Select a question...</option>
+            <option value="pet">What was the name of your first pet?</option>
+            <option value="city">In what city were you born?</option>
+            <option value="school">What is the name of your elementary school?</option>
+            <option value="book">What is your favorite book?</option>
+            <option value="teacher">What was your favorite teacher's name?</option>
+            <option value="custom">Create your own question</option>
+          </select>
+        </div>
+        
+        <div class="input-group" id="customQuestionGroup" style="display: none;">
+          <label>Your Custom Question</label>
+          <input type="text" id="customQuestion" placeholder="Enter your custom security question">
+        </div>
+        
+        <div class="input-group">
+          <label>Security Answer</label>
+          <input type="text" id="securityAnswer" placeholder="Enter your answer (case-insensitive)">
+        </div>
+        
+        <div class="security-tip">
+          💡 <strong>Tip:</strong> Security question helps you recover access if you forget your password. Choose something memorable but not easily guessable.
+        </div>
+        
+        <button id="setupBtn" class="primary-btn">Set Password & Continue</button>
+        <button id="skipSetupBtn" class="secondary-btn">Skip (Not Recommended)</button>
+        <button id="googleSignInSetupBtn" class="google-btn">
+          <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" style="width: 18px; height: 18px; margin-right: 8px;">
+          Sign In with Google
+        </button>
+      </div>
+    </div>
+
+    <!-- Login Screen -->
+    <div id="loginScreen" style="display: none;">
+      <h1>🔒 Focus Booster Locked</h1>
+      <p class="auth-subtitle">Enter your password to access your productivity tools</p>
+      
+      <div class="auth-form">
+        <div class="input-group">
+          <label>Password</label>
+          <input type="password" id="loginPassword" placeholder="Enter your password" autocomplete="current-password">
+        </div>
+        
+        <div id="loginError" class="error-message"></div>
+        
+        <button id="loginBtn" class="primary-btn">Unlock Extension</button>
+        
+        <div class="auth-footer">
+          <a href="#" id="forgotPasswordLink">Forgot password? Reset extension</a>
+        </div>
+      </div>
+      
+      <div class="failed-attempts" id="failedAttempts"></div>
+    </div>
+
+    <!-- Forgot Password Screen -->
+    <div id="forgotPasswordScreen" style="display: none;">
+      <h1>🔑 Reset Password</h1>
+      <p class="auth-subtitle">Answer your security question to reset your password</p>
+      
+      <div class="auth-form">
+        <div class="security-tip">
+          <strong>Security Question:</strong>
+          <p id="displaySecurityQuestion" style="margin-top: 10px; color: #34495e;"></p>
+        </div>
+        
+        <div class="input-group">
+          <label>Your Answer</label>
+          <input type="text" id="securityAnswerInput" placeholder="Enter your answer">
+        </div>
+        
+        <div id="securityError" class="error-message"></div>
+        
+        <div id="newPasswordSection" style="display: none;">
+          <div class="input-group">
+            <label>New Password</label>
+            <input type="password" id="resetNewPassword" placeholder="Enter new password">
+          </div>
+          
+          <div class="input-group">
+            <label>Confirm New Password</label>
+            <input type="password" id="resetConfirmPassword" placeholder="Re-enter new password">
+          </div>
+          
+          <button id="setNewPasswordBtn" class="primary-btn">Set New Password</button>
+        </div>
+        
+        <button id="verifyAnswerBtn" class="primary-btn">Verify Answer</button>
+        <button id="backToLoginBtn" class="secondary-btn">Back to Login</button>
+        <button id="cantRememberBtn" class="danger-btn" style="margin-top: 20px;">I Can't Remember - Reset Everything</button>
+      </div>
+    </div>
+
+    <!-- Reset Confirmation -->
+    <div id="resetScreen" style="display: none;">
+      <h1>⚠️ Reset Extension</h1>
+      <p class="auth-subtitle">This will delete all your data and settings</p>
+      
+      <div class="auth-form">
+        <div class="warning-box">
+          <strong>Warning:</strong> Resetting will permanently delete:
+          <ul>
+            <li>All statistics and achievements</li>
+            <li>Session history and charts</li>
+            <li>Blocked/allowed websites list</li>
+            <li>Your password and security questions</li>
+            <li>All presets and settings</li>
+          </ul>
+          <p>This action cannot be undone!</p>
+        </div>
+        
+        <div class="input-group">
+          <label>Type "RESET" to confirm</label>
+          <input type="text" id="resetConfirm" placeholder="Type RESET in capital letters">
+        </div>
+        
+        <button id="confirmResetBtn" class="danger-btn">Reset Everything</button>
+        <button id="cancelResetBtn" class="secondary-btn">Cancel</button>
+      </div>
+    </div>
+  </div>
+  <script src="auth.js"></script>
+</body>
+</html>
+
