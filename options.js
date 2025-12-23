@@ -1,5 +1,3 @@
-// This file was generated with the assistance of an AI tool, as permitted for the CS50 Final Project.
-
 document.addEventListener('DOMContentLoaded', function() {
   const blockedSitesTextarea = document.getElementById('blockedSites');
   const saveButton = document.getElementById('saveButton');
@@ -150,6 +148,7 @@ document.addEventListener('DOMContentLoaded', function() {
         lastSessionDate: null,
         sessionHistory: [],
         blocksByHour: {},
+        websiteTimeTracking: {},
         achievements: {
           firstSession: false,
           firstWeekStreak: false,
@@ -166,6 +165,7 @@ document.addEventListener('DOMContentLoaded', function() {
         loadAchievements();
         updateCharts('week');
         updateBlocksChart();
+        loadTimeTracking('today');
         statusMessage.textContent = '📊 Statistics and achievements reset successfully!';
         statusMessage.className = 'success';
         setTimeout(function() {
@@ -334,6 +334,117 @@ document.addEventListener('DOMContentLoaded', function() {
     return hash.toString(36);
   }
 
+  // Dark Mode Toggle
+  const darkModeToggle = document.getElementById('darkModeToggle');
+  
+  chrome.storage.sync.get(['darkMode'], function(data) {
+    if (data.darkMode) {
+      darkModeToggle.checked = true;
+      applyDarkMode(true);
+    }
+  });
+  
+  darkModeToggle.addEventListener('change', function() {
+    const isDark = this.checked;
+    chrome.storage.sync.set({ darkMode: isDark });
+    applyDarkMode(isDark);
+    updateChartColors(isDark);
+    
+    statusMessage.textContent = isDark ? '🌙 Dark mode enabled!' : '☀️ Light mode enabled!';
+    statusMessage.className = 'success';
+    setTimeout(() => {
+      statusMessage.textContent = '';
+      statusMessage.className = '';
+    }, 2000);
+  });
+
+  // Custom Presets Management
+  loadCustomPresets();
+  
+  const createPresetBtn = document.getElementById('createPresetBtn');
+  const createPresetModal = document.getElementById('createPresetModal');
+  const closeModal = document.querySelector('.close-modal');
+  const savePresetBtn = document.getElementById('savePresetBtn');
+  const cancelPresetBtn = document.getElementById('cancelPresetBtn');
+  
+  createPresetBtn.addEventListener('click', function() {
+    createPresetModal.style.display = 'flex';
+  });
+  
+  closeModal.addEventListener('click', function() {
+    createPresetModal.style.display = 'none';
+    clearPresetForm();
+  });
+  
+  cancelPresetBtn.addEventListener('click', function() {
+    createPresetModal.style.display = 'none';
+    clearPresetForm();
+  });
+  
+  // Handle schedule toggle in preset modal
+  document.getElementById('presetEnableSchedule')?.addEventListener('change', function() {
+    document.getElementById('presetScheduleInputs').style.display = this.checked ? 'block' : 'none';
+  });
+  
+  savePresetBtn.addEventListener('click', function() {
+    // Get blocked/allowed sites
+    const sitesText = document.getElementById('presetSites').value;
+    const blockedSites = sitesText
+      .split('\n')
+      .map(site => site.trim())
+      .filter(site => site.length > 0);
+    
+    const presetData = {
+      id: 'custom_' + Date.now(),
+      name: document.getElementById('presetName').value.trim(),
+      icon: document.getElementById('presetIcon').value.trim() || '⚙️',
+      workDuration: parseInt(document.getElementById('presetWorkDuration').value) || 25,
+      breakDuration: parseInt(document.getElementById('presetBreakDuration').value) || 5,
+      intensityLevel: document.getElementById('presetIntensity').value || 'balanced',
+      blockMode: document.getElementById('presetBlockMode').value,
+      blockedSites: blockedSites,
+      dailyGoal: parseInt(document.getElementById('presetDailyGoal').value) || 4,
+      soundEnabled: true,
+      enableSchedule: document.getElementById('presetEnableSchedule').checked,
+      scheduleStart: document.getElementById('presetScheduleStart').value,
+      scheduleEnd: document.getElementById('presetScheduleEnd').value
+    };
+    
+    if (!presetData.name) {
+      alert('Please enter a preset name');
+      return;
+    }
+    
+    chrome.storage.local.get(['customPresets'], function(data) {
+      const customPresets = data.customPresets || [];
+      customPresets.push(presetData);
+      
+      chrome.storage.local.set({ customPresets: customPresets }, function() {
+        createPresetModal.style.display = 'none';
+        clearPresetForm();
+        loadCustomPresets();
+        
+        statusMessage.textContent = '✅ Preset created successfully!';
+        statusMessage.className = 'success';
+        setTimeout(() => {
+          statusMessage.textContent = '';
+          statusMessage.className = '';
+        }, 3000);
+      });
+    });
+  });
+  
+  // Time Tracking
+  loadTimeTracking('today');
+  
+  document.querySelectorAll('.time-tab').forEach(tab => {
+    tab.addEventListener('click', function() {
+      document.querySelectorAll('.time-tab').forEach(t => t.classList.remove('active'));
+      this.classList.add('active');
+      loadTimeTracking(this.dataset.period);
+    });
+  });
+
   // Initial load
   loadSettings();
   loadAchievements();
@@ -391,7 +502,27 @@ function loadAchievements() {
 let sessionsChart = null;
 let blocksChart = null;
 
-function initCharts() {
+function getChartTextColor() {
+  // Check if dark mode is enabled
+  return new Promise((resolve) => {
+    chrome.storage.sync.get(['darkMode'], function(data) {
+      resolve(data.darkMode ? '#e0e0e0' : '#666');
+    });
+  });
+}
+
+function getChartGridColor() {
+  return new Promise((resolve) => {
+    chrome.storage.sync.get(['darkMode'], function(data) {
+      resolve(data.darkMode ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)');
+    });
+  });
+}
+
+async function initCharts() {
+  const textColor = await getChartTextColor();
+  const gridColor = await getChartGridColor();
+  
   const sessionsCtx = document.getElementById('sessionsChart').getContext('2d');
   const blocksCtx = document.getElementById('blocksChart').getContext('2d');
   
@@ -412,16 +543,41 @@ function initCharts() {
       responsive: true,
       maintainAspectRatio: true,
       scales: {
+        x: {
+          ticks: {
+            color: textColor,
+            font: {
+              size: 11
+            }
+          },
+          grid: {
+            color: gridColor
+          }
+        },
         y: {
           beginAtZero: true,
           ticks: {
-            stepSize: 1
+            stepSize: 1,
+            color: textColor,
+            font: {
+              size: 11
+            }
+          },
+          grid: {
+            color: gridColor
           }
         }
       },
       plugins: {
         legend: {
           display: false
+        },
+        tooltip: {
+          backgroundColor: 'rgba(0, 0, 0, 0.8)',
+          titleColor: '#fff',
+          bodyColor: '#fff',
+          borderColor: 'rgba(102, 126, 234, 1)',
+          borderWidth: 1
         }
       }
     }
@@ -445,16 +601,41 @@ function initCharts() {
       responsive: true,
       maintainAspectRatio: true,
       scales: {
+        x: {
+          ticks: {
+            color: textColor,
+            font: {
+              size: 10
+            }
+          },
+          grid: {
+            color: gridColor
+          }
+        },
         y: {
           beginAtZero: true,
           ticks: {
-            stepSize: 1
+            stepSize: 1,
+            color: textColor,
+            font: {
+              size: 11
+            }
+          },
+          grid: {
+            color: gridColor
           }
         }
       },
       plugins: {
         legend: {
           display: false
+        },
+        tooltip: {
+          backgroundColor: 'rgba(0, 0, 0, 0.8)',
+          titleColor: '#fff',
+          bodyColor: '#fff',
+          borderColor: 'rgba(231, 76, 60, 1)',
+          borderWidth: 1
         }
       }
     }
@@ -472,6 +653,35 @@ function initCharts() {
       updateCharts(this.dataset.chart);
     });
   });
+}
+
+// Function to update chart colors when dark mode changes
+function updateChartColors(isDark) {
+  // Eye-friendly colors matching the new dark theme
+  const textColor = isDark ? '#a6adc8' : '#666';
+  const gridColor = isDark ? 'rgba(166, 173, 200, 0.1)' : 'rgba(0, 0, 0, 0.1)';
+  const barColor = isDark ? 'rgba(137, 180, 250, 0.7)' : 'rgba(102, 126, 234, 0.7)';
+  const barBorderColor = isDark ? 'rgba(137, 180, 250, 1)' : 'rgba(102, 126, 234, 1)';
+  
+  if (sessionsChart) {
+    sessionsChart.options.scales.x.ticks.color = textColor;
+    sessionsChart.options.scales.y.ticks.color = textColor;
+    sessionsChart.options.scales.x.grid.color = gridColor;
+    sessionsChart.options.scales.y.grid.color = gridColor;
+    sessionsChart.data.datasets[0].backgroundColor = barColor;
+    sessionsChart.data.datasets[0].borderColor = barBorderColor;
+    sessionsChart.update();
+  }
+  
+  if (blocksChart) {
+    blocksChart.options.scales.x.ticks.color = textColor;
+    blocksChart.options.scales.y.ticks.color = textColor;
+    blocksChart.options.scales.x.grid.color = gridColor;
+    blocksChart.options.scales.y.grid.color = gridColor;
+    blocksChart.data.datasets[0].backgroundColor = isDark ? 'rgba(203, 166, 247, 0.7)' : 'rgba(118, 75, 162, 0.7)';
+    blocksChart.data.datasets[0].borderColor = isDark ? 'rgba(203, 166, 247, 1)' : 'rgba(118, 75, 162, 1)';
+    blocksChart.update();
+  }
 }
 
 // Update sessions chart
@@ -513,5 +723,440 @@ function updateBlocksChart() {
     
     blocksChart.data.datasets[0].data = blocksData;
     blocksChart.update();
+  });
+}
+
+// Apply dark mode
+function applyDarkMode(isDark) {
+  // Remove any existing dark mode style tag
+  const existingStyle = document.getElementById('dark-mode-styles');
+  if (existingStyle) existingStyle.remove();
+  
+  if (isDark) {
+    // Eye-friendly dark mode with softer colors
+    const style = document.createElement('style');
+    style.id = 'dark-mode-styles';
+    style.innerHTML = `
+      /* Base - Soft dark background, not pure black */
+      body {
+        background: linear-gradient(135deg, #1e1e2e 0%, #2d2d44 100%) !important;
+        color: #cdd6f4 !important;
+      }
+      
+      /* Main container - Slightly elevated dark */
+      .container {
+        background-color: #1e1e2e !important;
+        color: #cdd6f4 !important;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4) !important;
+        border: 1px solid #313244 !important;
+      }
+      
+      /* Headings - Soft white, not harsh */
+      h1 {
+        background: linear-gradient(135deg, #89b4fa 0%, #cba6f7 100%) !important;
+        -webkit-background-clip: text !important;
+        -webkit-text-fill-color: transparent !important;
+        background-clip: text !important;
+      }
+      h2, h3, h4 {
+        color: #f5f5f5 !important;
+        background: transparent !important;
+        -webkit-text-fill-color: #f5f5f5 !important;
+      }
+      
+      /* Text - Soft gray for readability */
+      p, label, span, .stat-label, .intensity-desc, .preset-details {
+        color: #a6adc8 !important;
+      }
+      
+      /* Sections - Subtle elevation with soft borders */
+      .stats-section, .achievements-section, .presets-section, .time-tracking-section, .charts-section {
+        background-color: #181825 !important;
+        border: 1px solid #313244 !important;
+        border-radius: 12px !important;
+      }
+      .settings-section, .export-import-section {
+        background-color: #181825 !important;
+        border: 1px solid #313244 !important;
+        border-radius: 12px !important;
+      }
+      
+      /* Stat cards - Elevated with accent color numbers */
+      .stat-card {
+        background-color: #11111b !important;
+        border: 1px solid #313244 !important;
+        color: #cdd6f4 !important;
+        border-radius: 12px !important;
+      }
+      .stat-number {
+        color: #89b4fa !important;
+      }
+      
+      /* Achievement cards */
+      .achievement-card {
+        background-color: #1e1e2e !important;
+        border: 1px solid #313244 !important;
+        color: #cdd6f4 !important;
+      }
+      .achievement-card.unlocked {
+        background: linear-gradient(135deg, #1a2f1a 0%, #1e3a1e 100%) !important;
+        border: 2px solid #a6e3a1 !important;
+      }
+      
+      /* Preset cards */
+      .preset-card {
+        background-color: #11111b !important;
+        border: 1px solid #313244 !important;
+        color: #cdd6f4 !important;
+        border-radius: 10px !important;
+      }
+      .preset-card:hover {
+        border-color: #89b4fa !important;
+      }
+      
+      /* Time tracking items */
+      .time-tracking-item {
+        background-color: #11111b !important;
+        border: 1px solid #313244 !important;
+        color: #cdd6f4 !important;
+        border-radius: 10px !important;
+      }
+      
+      /* Intensity cards */
+      .intensity-card {
+        background-color: #11111b !important;
+        border: 1px solid #313244 !important;
+        color: #cdd6f4 !important;
+      }
+      .intensity-card.active {
+        border-color: #cba6f7 !important;
+        background: linear-gradient(135deg, #1e1e3e 0%, #2a2a4e 100%) !important;
+        box-shadow: 0 0 20px rgba(203, 166, 247, 0.15) !important;
+      }
+      
+      /* Inputs - Dark with good contrast */
+      textarea, input[type="text"], input[type="password"], input[type="number"], input[type="time"], select {
+        background-color: #11111b !important;
+        color: #cdd6f4 !important;
+        border: 1px solid #313244 !important;
+        border-radius: 8px !important;
+      }
+      textarea:focus, input:focus, select:focus {
+        border-color: #89b4fa !important;
+        outline: none !important;
+        box-shadow: 0 0 0 2px rgba(137, 180, 250, 0.2) !important;
+      }
+      input::placeholder, textarea::placeholder {
+        color: #585b70 !important;
+      }
+      
+      /* Modal - Elevated dark */
+      .modal-content {
+        background-color: #1e1e2e !important;
+        border: 1px solid #313244 !important;
+        color: #cdd6f4 !important;
+        border-radius: 16px !important;
+      }
+      .modal-header h3 {
+        color: #f5f5f5 !important;
+      }
+      
+      /* Tabs - Soft inactive, vibrant active */
+      .chart-tab, .time-tab {
+        background-color: #11111b !important;
+        color: #a6adc8 !important;
+        border: 1px solid #313244 !important;
+      }
+      .chart-tab.active, .time-tab.active {
+        background: linear-gradient(135deg, #89b4fa 0%, #cba6f7 100%) !important;
+        color: #11111b !important;
+        font-weight: 600 !important;
+        border: none !important;
+      }
+      
+      /* Charts - Subtle background */
+      canvas {
+        background-color: rgba(17, 17, 27, 0.5) !important;
+        border-radius: 12px !important;
+      }
+      .chart-container {
+        background-color: #181825 !important;
+        border-radius: 12px !important;
+        padding: 20px !important;
+        border: 1px solid #313244 !important;
+      }
+      .chart-container h3, .chart-title {
+        color: #f5f5f5 !important;
+      }
+      
+      /* Section descriptions */
+      .section-desc {
+        color: #6c7086 !important;
+      }
+      
+      /* Radio and checkbox labels */
+      .radio-label span, .checkbox-label span {
+        color: #bac2de !important;
+      }
+      .days-grid label {
+        color: #a6adc8 !important;
+      }
+      
+      /* Schedule inputs */
+      .schedule-inputs {
+        background-color: #11111b !important;
+        border-radius: 12px !important;
+        padding: 15px !important;
+        border: 1px solid #313244 !important;
+      }
+      
+      /* No data message */
+      .no-data-message {
+        color: #6c7086 !important;
+      }
+      
+      /* Time badge - Accent color */
+      .time-badge {
+        background: linear-gradient(135deg, #1e3a5f 0%, #1e4976 100%) !important;
+        color: #89b4fa !important;
+        border-radius: 20px !important;
+      }
+      
+      /* Buttons - Keep gradients but adjust */
+      button {
+        border-radius: 10px !important;
+      }
+      
+      /* Scrollbar styling */
+      ::-webkit-scrollbar {
+        width: 8px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #11111b;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #313244;
+        border-radius: 4px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #45475a;
+      }
+    `;
+    document.head.appendChild(style);
+    
+  } else {
+    // Light mode - CSS handles it automatically, just ensure clean state
+    document.body.style.background = '';
+    document.body.style.color = '';
+    
+    document.querySelectorAll('.container').forEach(el => {
+      el.style.backgroundColor = '';
+      el.style.color = '';
+      el.style.boxShadow = '';
+    });
+  }
+}
+
+// Load custom presets
+function loadCustomPresets() {
+  chrome.storage.local.get(['customPresets'], function(data) {
+    const customPresets = data.customPresets || [];
+    const container = document.getElementById('customPresetsList');
+    
+    if (customPresets.length === 0) {
+      container.innerHTML = '<p style="color: #7f8c8d; text-align: center; padding: 20px;">No custom presets yet. Create one to get started!</p>';
+      return;
+    }
+    
+    container.innerHTML = '';
+    customPresets.forEach((preset, index) => {
+      const card = document.createElement('div');
+      card.className = 'preset-card';
+      
+      const sitesCount = (preset.blockedSites || []).length;
+      const sitesText = sitesCount > 0 ? `${sitesCount} sites` : 'No sites';
+      const modeIcon = preset.blockMode === 'whitelist' ? '✅' : '🚫';
+      
+      card.innerHTML = `
+        <div class="preset-header">
+          <span class="preset-icon">${preset.icon}</span>
+          <span class="preset-name">${preset.name}</span>
+        </div>
+        <div class="preset-details">
+          <span>⏱️ ${preset.workDuration}/${preset.breakDuration} min</span>
+          <span>🎯 ${preset.dailyGoal} sessions/day</span>
+          <span>⚡ ${preset.intensityLevel}</span>
+          <span>${modeIcon} ${sitesText}</span>
+        </div>
+        <div class="preset-actions">
+          <button class="apply-preset-btn" data-index="${index}">Apply</button>
+          <button class="delete-preset-btn" data-index="${index}">Delete</button>
+        </div>
+      `;
+      container.appendChild(card);
+    });
+    
+    // Add event listeners for apply/delete buttons
+    document.querySelectorAll('.apply-preset-btn').forEach(btn => {
+      btn.addEventListener('click', function() {
+        const index = parseInt(this.dataset.index);
+        applyCustomPreset(customPresets[index]);
+      });
+    });
+    
+    document.querySelectorAll('.delete-preset-btn').forEach(btn => {
+      btn.addEventListener('click', function() {
+        const index = parseInt(this.dataset.index);
+        deleteCustomPreset(index);
+      });
+    });
+  });
+}
+
+// Apply custom preset
+function applyCustomPreset(preset) {
+  chrome.storage.sync.set({
+    workDuration: preset.workDuration,
+    breakDuration: preset.breakDuration,
+    intensityLevel: preset.intensityLevel,
+    blockMode: preset.blockMode,
+    blockedSites: preset.blockedSites || [],
+    dailyGoal: preset.dailyGoal,
+    soundEnabled: preset.soundEnabled !== false,
+    enableSchedule: preset.enableSchedule || false,
+    scheduleStart: preset.scheduleStart || '09:00',
+    scheduleEnd: preset.scheduleEnd || '17:00'
+  }, function() {
+    // Update timer durations if not running
+    chrome.runtime.sendMessage({ action: 'updateDurations' });
+    
+    // Check schedule after applying
+    chrome.runtime.sendMessage({ action: 'checkSchedule' });
+    
+    const statusMessage = document.getElementById('statusMessage');
+    statusMessage.textContent = `✅ ${preset.icon} ${preset.name} preset applied successfully!`;
+    statusMessage.className = 'success';
+    setTimeout(() => {
+      statusMessage.textContent = '';
+      statusMessage.className = '';
+      location.reload();
+    }, 2000);
+  });
+}
+
+// Delete custom preset
+function deleteCustomPreset(index) {
+  if (confirm('Are you sure you want to delete this preset?')) {
+    chrome.storage.local.get(['customPresets'], function(data) {
+      const customPresets = data.customPresets || [];
+      customPresets.splice(index, 1);
+      
+      chrome.storage.local.set({ customPresets: customPresets }, function() {
+        loadCustomPresets();
+        const statusMessage = document.getElementById('statusMessage');
+        statusMessage.textContent = '✅ Preset deleted!';
+        statusMessage.className = 'success';
+        setTimeout(() => {
+          statusMessage.textContent = '';
+          statusMessage.className = '';
+        }, 2000);
+      });
+    });
+  }
+}
+
+// Clear preset form
+function clearPresetForm() {
+  document.getElementById('presetName').value = '';
+  document.getElementById('presetIcon').value = '';
+  document.getElementById('presetWorkDuration').value = '25';
+  document.getElementById('presetBreakDuration').value = '5';
+  document.getElementById('presetDailyGoal').value = '4';
+  document.getElementById('presetIntensity').value = 'balanced';
+  document.getElementById('presetBlockMode').value = 'blacklist';
+  document.getElementById('presetSites').value = '';
+  document.getElementById('presetEnableSchedule').checked = false;
+  document.getElementById('presetScheduleStart').value = '09:00';
+  document.getElementById('presetScheduleEnd').value = '17:00';
+}
+
+// Load time tracking data
+function loadTimeTracking(period) {
+  chrome.storage.local.get(['websiteTimeTracking'], function(data) {
+    const timeTracking = data.websiteTimeTracking || {};
+    const container = document.getElementById('timeTrackingList');
+    
+    // Calculate time range based on period
+    const now = Date.now();
+    let startTime = 0;
+    
+    if (period === 'today') {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      startTime = today.getTime();
+    } else if (period === 'week') {
+      startTime = now - (7 * 24 * 60 * 60 * 1000);
+    }
+    
+    // Aggregate time by website
+    const websiteTimes = {};
+    for (const [website, times] of Object.entries(timeTracking)) {
+      // Skip invalid entries (null, undefined, empty)
+      if (!website || website === 'null' || website === 'undefined' || website.trim() === '') {
+        continue;
+      }
+      
+      let totalTime = 0;
+      for (const [timestamp, duration] of Object.entries(times || {})) {
+        if (period === 'all' || parseInt(timestamp) >= startTime) {
+          totalTime += duration;
+        }
+      }
+      if (totalTime > 0) {
+        websiteTimes[website] = totalTime;
+      }
+    }
+    
+    // Sort by time spent
+    const sortedSites = Object.entries(websiteTimes)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 20); // Top 20 sites
+    
+    if (sortedSites.length === 0) {
+      container.innerHTML = `
+        <div class="no-data-message">
+          <div class="no-data-icon">📊</div>
+          <p>No tracking data for this period yet.</p>
+        </div>
+      `;
+      return;
+    }
+    
+    container.innerHTML = '';
+    sortedSites.forEach(([website, totalSeconds]) => {
+      const hours = Math.floor(totalSeconds / 3600);
+      const minutes = Math.floor((totalSeconds % 3600) / 60);
+      const seconds = totalSeconds % 60;
+      
+      let timeStr;
+      if (hours > 0) {
+        timeStr = `${hours}h ${minutes}m`;
+      } else if (minutes > 0) {
+        timeStr = `${minutes}m ${seconds}s`;
+      } else {
+        timeStr = `${seconds}s`;
+      }
+      
+      const item = document.createElement('div');
+      item.className = 'time-tracking-item';
+      item.innerHTML = `
+        <div class="tracking-website">
+          <div class="website-favicon">🌐</div>
+          <span>${website}</span>
+        </div>
+        <div class="tracking-time">${timeStr}</div>
+      `;
+      container.appendChild(item);
+    });
   });
 }

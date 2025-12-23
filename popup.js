@@ -1,5 +1,3 @@
-// This file was generated with the assistance of an AI tool, as permitted for the CS50 Final Project.
-
 document.addEventListener('DOMContentLoaded', function() {
   // Check authentication first
   chrome.storage.local.get(['passwordProtected', 'isLocked'], function(data) {
@@ -119,18 +117,27 @@ function initializePopup() {
     window.open('options.html#presets', '_blank');
   });
   
-  // Show lock button if password protected
+  // Lock button handler - always show but behavior depends on password protection
   chrome.storage.local.get(['passwordProtected'], function(data) {
     if (data.passwordProtected) {
-      lockButton.style.display = 'block';
-    }
-  });
-  
-  // Lock button handler
-  lockButton.addEventListener('click', function() {
-    if (confirm('Lock the extension? You will need to enter your password to unlock it.')) {
-      chrome.storage.local.set({ isLocked: true }, function() {
-        window.location.href = 'auth.html';
+      // If password protected, lock and redirect to auth
+      lockButton.textContent = '🔒 Lock Extension';
+      lockButton.classList.remove('setup');
+      lockButton.addEventListener('click', function() {
+        if (confirm('Lock the extension? You will need to enter your password to unlock it.')) {
+          chrome.storage.local.set({ isLocked: true }, function() {
+            window.location.href = 'auth.html';
+          });
+        }
+      });
+    } else {
+      // If no password, prompt to setup (green button)
+      lockButton.textContent = '🔐 Set Up Password';
+      lockButton.classList.add('setup');
+      lockButton.addEventListener('click', function() {
+        if (confirm('Set up password protection for the extension?')) {
+          window.location.href = 'auth.html';
+        }
       });
     }
   });

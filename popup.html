@@ -7,7 +7,6 @@
 </head>
 <body>
   <div class="container">
-    <button id="lockButton" class="lock-button unlocked" style="display: none;">🔓 Lock Extension</button>
     <h1>🚀 Focus Booster</h1>
     
     <!-- Preset Switcher -->
@@ -94,7 +93,7 @@
     
     <!-- Goal Setting -->
     <div class="goal-section">
-      <h3 style="margin: 0 0 10px 0; color: #34495e; font-size: 16px;">📊 Set Daily Goal</h3>
+      <h3 class="goal-heading">📊 Set Daily Goal</h3>
       <div class="goal-input-group">
         <input type="number" id="dailyGoalInput" placeholder="Sessions per day" min="1" max="20" value="4">
         <button id="setGoalBtn">Set Goal</button>
@@ -102,6 +101,9 @@
     </div>
     
     <a href="options.html" target="_blank" id="optionsLink">⚙️ Settings & Statistics</a>
+    
+    <!-- Lock Extension Button - Always visible at bottom -->
+    <button id="lockButton" class="lock-button">🔒 Lock Extension</button>
   </div>
   <script src="presets.js"></script>
   <script src="popup.js"></script>

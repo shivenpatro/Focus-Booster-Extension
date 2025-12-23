@@ -2,23 +2,314 @@
 <html>
 <head>
   <meta charset="UTF-8">
-  <link rel="stylesheet" href="styles.css">
-  <title>Site Blocked</title>
+  <title>Site Blocked - Focus Booster</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    
+    .blocked-container {
+      background: white;
+      border-radius: 20px;
+      padding: 50px 40px;
+      max-width: 520px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      display: none; /* Hidden by default, shown via JS */
+    }
+    
+    .blocked-container.active {
+      display: block;
+    }
+    
+    .blocked-icon {
+      font-size: 72px;
+      margin-bottom: 20px;
+    }
+    
+    h1 {
+      color: #2c3e50;
+      font-size: 26px;
+      margin-bottom: 12px;
+    }
+    
+    .subtitle {
+      font-size: 17px;
+      color: #34495e;
+      margin-bottom: 8px;
+    }
+    
+    .description {
+      color: #7f8c8d;
+      font-size: 14px;
+      line-height: 1.6;
+      margin-bottom: 25px;
+    }
+    
+    .buttons {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    
+    .btn {
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      transition: all 0.2s ease;
+      border: none;
+    }
+    
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+    
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    }
+    
+    .btn-secondary {
+      background: #ecf0f1;
+      color: #2c3e50;
+    }
+    
+    .btn-secondary:hover {
+      background: #d5dbdb;
+    }
+    
+    .btn-success {
+      background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+      color: white;
+    }
+    
+    .btn-success:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(39, 174, 96, 0.4);
+    }
+    
+    .quote-box {
+      background: #f0f4f8;
+      border-radius: 10px;
+      padding: 18px;
+      margin: 20px 0;
+      border-left: 4px solid #667eea;
+    }
+    
+    .quote-text {
+      font-style: italic;
+      color: #34495e;
+      font-size: 14px;
+      margin-bottom: 6px;
+    }
+    
+    .quote-author {
+      color: #667eea;
+      font-weight: 600;
+      font-size: 12px;
+    }
+    
+    .tip {
+      background: #fafafa;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 12px;
+      color: #666;
+    }
+    
+    .tip strong {
+      color: #667eea;
+    }
+    
+    /* Relaxed mode styling */
+    .relaxed-container {
+      border: 3px solid #27ae60;
+      max-width: 580px;
+    }
+    
+    .relaxed-container .blocked-icon {
+      animation: wave 2s ease-in-out infinite;
+    }
+    
+    @keyframes wave {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(15deg); }
+      75% { transform: rotate(-15deg); }
+    }
+    
+    /* Time selector */
+    .time-selector {
+      background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+      border-radius: 12px;
+      padding: 20px;
+      margin: 20px 0;
+      border: 2px solid #81c784;
+    }
+    
+    .time-selector-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #2e7d32;
+      margin-bottom: 15px;
+    }
+    
+    .time-options {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    
+    .time-btn {
+      padding: 10px 18px;
+      border-radius: 25px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 2px solid #81c784;
+      background: white;
+      color: #2e7d32;
+      transition: all 0.2s ease;
+    }
+    
+    .time-btn:hover {
+      background: #27ae60;
+      color: white;
+      border-color: #27ae60;
+      transform: scale(1.05);
+    }
+    
+    .time-btn.selected {
+      background: #27ae60;
+      color: white;
+      border-color: #27ae60;
+    }
+    
+    .allow-section {
+      margin-top: 15px;
+    }
+    
+    .blocked-url {
+      background: #fff3e0;
+      border-radius: 8px;
+      padding: 10px 15px;
+      margin: 15px 0;
+      font-size: 12px;
+      color: #e65100;
+      word-break: break-all;
+    }
+    
+    .blocked-url strong {
+      display: block;
+      margin-bottom: 5px;
+      color: #bf360c;
+    }
+    
+    .warning-note {
+      background: #fff8e1;
+      border-left: 4px solid #ffc107;
+      padding: 12px 15px;
+      margin: 15px 0;
+      border-radius: 0 8px 8px 0;
+      text-align: left;
+    }
+    
+    .warning-note p {
+      font-size: 13px;
+      color: #5d4037;
+      margin: 0;
+    }
+    
+    .warning-note strong {
+      color: #e65100;
+    }
+  </style>
 </head>
 <body>
-  <div class="container">
-    <div class="blocked-content">
-      <h1>⚠️ Site Blocked</h1>
-      <p>This site is blocked. Get back to focus!</p>
-      <p>You've enabled Focus Mode to help you stay productive.</p>
-      <a href="#" id="backToSafety">Go Back</a>
+  <!-- BALANCED MODE -->
+  <div class="blocked-container" id="balancedMode">
+    <div class="blocked-icon">🛑</div>
+    <h1>Site Blocked</h1>
+    <p class="subtitle">This website is blocked during Focus Mode.</p>
+    <p class="description">You've enabled Focus Mode to help you stay productive. This site is on your block list to keep you focused on what matters.</p>
+    
+    <div class="quote-box">
+      <div class="quote-text">"The secret of getting ahead is getting started."</div>
+      <div class="quote-author">— Mark Twain</div>
+    </div>
+    
+    <div class="buttons">
+      <button class="btn btn-primary" id="closeTabBalanced">✓ Close Tab</button>
+      <a href="https://www.google.com" class="btn btn-secondary">Go to Google</a>
+    </div>
+    
+    <div class="tip">
+      <strong>💡 Tip:</strong> Turn off Focus Mode or adjust your blocked sites in the extension Options.
     </div>
   </div>
-  <script>
-    document.getElementById('backToSafety').addEventListener('click', function(e) {
-      e.preventDefault();
-      history.back();
-    });
-  </script>
+
+  <!-- RELAXED MODE - Gentle Warning with Temporary Access -->
+  <div class="blocked-container relaxed-container" id="relaxedMode">
+    <div class="blocked-icon">👋</div>
+    <h1>Hey there!</h1>
+    <p class="subtitle">You're about to visit a potentially distracting site.</p>
+    <p class="description">You're in <strong>Relaxed Mode</strong> - we won't stop you, but we want you to make a conscious choice. How long do you need?</p>
+    
+    <div class="blocked-url" id="blockedUrlDisplay">
+      <strong>🔗 Website:</strong>
+      <span id="blockedUrlText">Loading...</span>
+    </div>
+    
+    <div class="time-selector">
+      <div class="time-selector-title">⏱️ Select how long you need:</div>
+      <div class="time-options">
+        <button class="time-btn" data-minutes="2">2 min</button>
+        <button class="time-btn" data-minutes="5">5 min</button>
+        <button class="time-btn selected" data-minutes="10">10 min</button>
+        <button class="time-btn" data-minutes="15">15 min</button>
+        <button class="time-btn" data-minutes="30">30 min</button>
+      </div>
+      <div class="allow-section">
+        <button class="btn btn-success" id="allowBtn">
+          ✓ Allow for <span id="selectedTime">10</span> minutes
+        </button>
+      </div>
+    </div>
+    
+    <div class="warning-note">
+      <p>⚠️ <strong>Reminder:</strong> After the time expires, you'll get a gentle notification reminding you to get back to work. The site will be blocked again.</p>
+    </div>
+    
+    <div class="buttons">
+      <button class="btn btn-primary" id="closeTabRelaxed">✓ Stay Focused Instead</button>
+      <a href="https://www.google.com" class="btn btn-secondary">Go to Google</a>
+    </div>
+    
+    <div class="tip">
+      <strong>💡 Tip:</strong> You're in Relaxed mode. Switch to "Balanced" or "Hardcore" in Settings for stricter blocking.
+    </div>
+  </div>
+
+  <script src="blocked.js"></script>
 </body>
 </html>

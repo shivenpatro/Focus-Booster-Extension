@@ -1,5 +1,3 @@
-// This file was generated with the assistance of an AI tool, as permitted for the CS50 Final Project.
-
 // Default presets configuration
 const DEFAULT_PRESETS = {
   work: {

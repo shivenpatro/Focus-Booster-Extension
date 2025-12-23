@@ -1,17 +1,51 @@
-// This file was generated with the assistance of an AI tool, as permitted for the CS50 Final Project.
-
 document.addEventListener('DOMContentLoaded', function() {
   const setupScreen = document.getElementById('setupScreen');
   const loginScreen = document.getElementById('loginScreen');
   const resetScreen = document.getElementById('resetScreen');
   const forgotPasswordScreen = document.getElementById('forgotPasswordScreen');
   
+  // Motivational quotes for unlock screen
+  const motivationalQuotes = [
+    { text: "The secret of getting ahead is getting started.", author: "Mark Twain" },
+    { text: "Focus is a matter of deciding what things you're not going to do.", author: "John Carmack" },
+    { text: "Your future is created by what you do today, not tomorrow.", author: "Robert Kiyosaki" },
+    { text: "It's not that I'm so smart, it's just that I stay with problems longer.", author: "Albert Einstein" },
+    { text: "The only way to do great work is to love what you do.", author: "Steve Jobs" },
+    { text: "Discipline is choosing between what you want now and what you want most.", author: "Abraham Lincoln" },
+    { text: "Success is the sum of small efforts repeated day in and day out.", author: "Robert Collier" },
+    { text: "Don't watch the clock; do what it does. Keep going.", author: "Sam Levenson" },
+    { text: "The difference between ordinary and extraordinary is that little extra.", author: "Jimmy Johnson" },
+    { text: "You don't have to be great to start, but you have to start to be great.", author: "Zig Ziglar" },
+    { text: "Small disciplines repeated with consistency lead to great achievements.", author: "John C. Maxwell" },
+    { text: "The best time to plant a tree was 20 years ago. The second best time is now.", author: "Chinese Proverb" }
+  ];
+  
+  // Display random motivational quote on login screen
+  function displayMotivationalQuote() {
+    const quoteEl = document.getElementById('motivationQuote');
+    const authorEl = document.getElementById('motivationAuthor');
+    
+    if (quoteEl && authorEl) {
+      const randomQuote = motivationalQuotes[Math.floor(Math.random() * motivationalQuotes.length)];
+      quoteEl.textContent = `"${randomQuote.text}"`;
+      authorEl.textContent = `— ${randomQuote.author}`;
+    }
+  }
+  
+  // Stay focused button handler
+  const stayFocusedBtn = document.getElementById('stayFocusedBtn');
+  if (stayFocusedBtn) {
+    stayFocusedBtn.addEventListener('click', function() {
+      // Close the popup/tab
+      window.close();
+    });
+  }
+  
   // Setup screen elements
   const setupPassword = document.getElementById('setupPassword');
   const setupConfirm = document.getElementById('setupConfirm');
   const setupBtn = document.getElementById('setupBtn');
   const skipSetupBtn = document.getElementById('skipSetupBtn');
-  const googleSignInSetupBtn = document.getElementById('googleSignInSetupBtn');
   const strengthBar = document.getElementById('strengthBar');
   const strengthText = document.getElementById('strengthText');
   const securityQuestion = document.getElementById('securityQuestion');
@@ -53,6 +87,11 @@ document.addEventListener('DOMContentLoaded', function() {
     loginScreen.style.display = screen === 'login' ? 'block' : 'none';
     resetScreen.style.display = screen === 'reset' ? 'block' : 'none';
     forgotPasswordScreen.style.display = screen === 'forgot' ? 'block' : 'none';
+    
+    // Show motivational quote on login screen
+    if (screen === 'login') {
+      displayMotivationalQuote();
+    }
   }
   
   // Show custom question field if "custom" is selected
@@ -166,11 +205,6 @@ document.addEventListener('DOMContentLoaded', function() {
         window.location.href = 'popup.html';
       });
     }
-  });
-  
-  // Google Sign In (Setup)
-  googleSignInSetupBtn.addEventListener('click', function() {
-    handleGoogleSignIn();
   });
   
   // Login
@@ -337,45 +371,6 @@ document.addEventListener('DOMContentLoaded', function() {
       hash = hash & hash;
     }
     return hash.toString(36);
-  }
-  
-  // Google Sign In Handler
-  function handleGoogleSignIn() {
-    chrome.identity.getAuthToken({ interactive: true }, function(token) {
-      if (chrome.runtime.lastError) {
-        console.error(chrome.runtime.lastError);
-        alert('Google Sign-In failed. Please use password setup instead.');
-        return;
-      }
-      
-      if (token) {
-        // Get user info from Google
-        fetch('https://www.googleapis.com/oauth2/v1/userinfo?alt=json', {
-          headers: {
-            'Authorization': 'Bearer ' + token
-          }
-        })
-        .then(response => response.json())
-        .then(data => {
-          // Store Google user info
-          chrome.storage.local.set({
-            googleAuth: true,
-            userEmail: data.email,
-            userName: data.name,
-            userPicture: data.picture,
-            isLocked: false,
-            passwordProtected: false
-          }, function() {
-            alert('✅ Signed in with Google as ' + data.name);
-            window.location.href = 'popup.html';
-          });
-        })
-        .catch(error => {
-          console.error('Error fetching user info:', error);
-          alert('Failed to get user information. Please try again.');
-        });
-      }
-    });
   }
 });
 

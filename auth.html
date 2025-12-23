@@ -57,17 +57,27 @@
         
         <button id="setupBtn" class="primary-btn">Set Password & Continue</button>
         <button id="skipSetupBtn" class="secondary-btn">Skip (Not Recommended)</button>
-        <button id="googleSignInSetupBtn" class="google-btn">
-          <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" style="width: 18px; height: 18px; margin-right: 8px;">
-          Sign In with Google
-        </button>
       </div>
     </div>
 
     <!-- Login Screen -->
     <div id="loginScreen" style="display: none;">
       <h1>🔒 Focus Booster Locked</h1>
-      <p class="auth-subtitle">Enter your password to access your productivity tools</p>
+      
+      <!-- Motivational Prompt -->
+      <div class="motivation-box" id="motivationBox">
+        <div class="motivation-icon">💪</div>
+        <div class="motivation-quote" id="motivationQuote">"The secret of getting ahead is getting started."</div>
+        <div class="motivation-author" id="motivationAuthor">— Mark Twain</div>
+        <div class="motivation-message">
+          <strong>Before you unlock...</strong><br>
+          Remember why you locked it! Every moment of focus brings you closer to your goals. 
+          Are you sure you want to unlock? Maybe take a deep breath and stay focused! 🎯
+        </div>
+        <button id="stayFocusedBtn" class="stay-focused-btn">✨ Stay Focused - Close Tab</button>
+      </div>
+      
+      <p class="auth-subtitle" style="margin-top: 20px;">If you really need to unlock, enter your password below</p>
       
       <div class="auth-form">
         <div class="input-group">

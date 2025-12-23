@@ -1,0 +1,11 @@
+# Presentation file (not part of the extension)
+presentation.html
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor folders
+.vscode/
+.idea/
+

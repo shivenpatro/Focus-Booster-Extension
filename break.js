@@ -1,4 +1,40 @@
-// This file was generated with the assistance of an AI tool, as permitted for the CS50 Final Project.
+// Play notification sound using Web Audio API
+function playCompletionSound() {
+  try {
+    const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    
+    // Create a pleasant chime sound
+    const playTone = (frequency, startTime, duration) => {
+      const oscillator = audioContext.createOscillator();
+      const gainNode = audioContext.createGain();
+      
+      oscillator.connect(gainNode);
+      gainNode.connect(audioContext.destination);
+      
+      oscillator.frequency.value = frequency;
+      oscillator.type = 'sine';
+      
+      // Envelope for pleasant sound
+      gainNode.gain.setValueAtTime(0, startTime);
+      gainNode.gain.linearRampToValueAtTime(0.3, startTime + 0.05);
+      gainNode.gain.exponentialRampToValueAtTime(0.01, startTime + duration);
+      
+      oscillator.start(startTime);
+      oscillator.stop(startTime + duration);
+    };
+    
+    const now = audioContext.currentTime;
+    
+    // Play a pleasant three-tone chime (C5, E5, G5)
+    playTone(523.25, now, 0.3);        // C5
+    playTone(659.25, now + 0.15, 0.3); // E5
+    playTone(783.99, now + 0.3, 0.5);  // G5
+    
+    console.log('[Break] Sound played successfully');
+  } catch (e) {
+    console.log('[Break] Could not play sound:', e);
+  }
+}
 
 // Break activity suggestions
 const breakActivities = [
@@ -52,5 +88,24 @@ function displayActivity() {
   document.getElementById('activityReason').textContent = activity.reason;
 }
 
-document.addEventListener('DOMContentLoaded', displayActivity);
+// Close button handler
+function closeBreakWindow() {
+  // Get current window and close it
+  chrome.windows.getCurrent(function(window) {
+    chrome.windows.remove(window.id);
+  });
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  // Play completion sound immediately
+  playCompletionSound();
+  
+  displayActivity();
+  
+  // Add click handler for close button
+  const closeBtn = document.getElementById('closeBtn');
+  if (closeBtn) {
+    closeBtn.addEventListener('click', closeBreakWindow);
+  }
+});
 
