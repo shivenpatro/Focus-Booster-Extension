@@ -3,7 +3,7 @@ function playCompletionSound() {
   try {
     const audioContext = new (window.AudioContext || window.webkitAudioContext)();
     
-    // Create a pleasant chime sound
+    // pleasant chime sound
     const playTone = (frequency, startTime, duration) => {
       const oscillator = audioContext.createOscillator();
       const gainNode = audioContext.createGain();
